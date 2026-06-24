@@ -72,5 +72,14 @@ export function useWatchlist() {
     setFilms((prev) => prev.filter((f) => f.id !== id));
   }, []);
 
-  return { films, hydrated, addFilm, removeFilm };
+  const updateFilm = useCallback(
+    (id: string, updates: Partial<Film>) => {
+      setFilms((prev) =>
+        prev.map((f) => (f.id === id ? { ...f, ...updates } : f)),
+      );
+    },
+    [],
+  );
+
+  return { films, hydrated, addFilm, removeFilm, updateFilm };
 }

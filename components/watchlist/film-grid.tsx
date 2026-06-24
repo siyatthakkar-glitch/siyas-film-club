@@ -3,15 +3,22 @@
 import { Search, X } from "lucide-react";
 import { useState } from "react";
 
+import { cn } from "@/lib/utils";
 import type { Film } from "@/lib/types";
 
 type FilmGridProps = {
   films: Film[];
   hydrated: boolean;
   onRemove: (id: string) => void;
+  onSelect: (film: Film) => void;
 };
 
-export function FilmGrid({ films, hydrated, onRemove }: FilmGridProps) {
+export function FilmGrid({
+  films,
+  hydrated,
+  onRemove,
+  onSelect,
+}: FilmGridProps) {
   const [query, setQuery] = useState("");
 
   if (!hydrated) {
@@ -24,10 +31,11 @@ export function FilmGrid({ films, hydrated, onRemove }: FilmGridProps) {
 
   if (films.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-1 py-6 text-center">
+      <div className="flex flex-col items-center gap-2 py-8 text-center">
+        <p className="text-2xl">🎬</p>
         <p className="text-(--cl-ink)">your vault is empty</p>
         <p className="text-xs text-(--chrome-dark)">
-          add a film above to get this party started
+          search for a film above to get this party started
         </p>
       </div>
     );
@@ -64,13 +72,17 @@ export function FilmGrid({ films, hydrated, onRemove }: FilmGridProps) {
       </div>
 
       <p className="text-xs text-(--chrome-dark)">
-        {filtered.length} of {films.length} film
-        {films.length !== 1 ? "s" : ""}
+        {filtered.length} of {films.length} film{films.length !== 1 ? "s" : ""}
       </p>
 
       <div className="film-grid">
         {filtered.map((film) => (
-          <FilmCard key={film.id} film={film} onRemove={onRemove} />
+          <FilmCard
+            key={film.id}
+            film={film}
+            onRemove={onRemove}
+            onSelect={onSelect}
+          />
         ))}
       </div>
     </div>
@@ -80,34 +92,46 @@ export function FilmGrid({ films, hydrated, onRemove }: FilmGridProps) {
 function FilmCard({
   film,
   onRemove,
+  onSelect,
 }: {
   film: Film;
   onRemove: (id: string) => void;
+  onSelect: (film: Film) => void;
 }) {
   return (
-    <div className="film-card bevel-out group">
+    <div
+      className="film-card bevel-out group cursor-pointer"
+      onClick={() => onSelect(film)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === "Enter" && onSelect(film)}
+      aria-label={`View details for ${film.title}`}
+    >
       <div className="relative">
         {film.poster ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={film.poster}
-            alt={film.title}
-            className="film-poster"
-          />
+          <img src={film.poster} alt={film.title} className="film-poster" />
         ) : (
           <div className="film-poster-placeholder">
             <span className="text-2xl">🎬</span>
           </div>
         )}
+
+        {/* Delete button */}
         <button
           type="button"
-          onClick={() => onRemove(film.id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove(film.id);
+          }}
           aria-label={`Remove ${film.title}`}
           className="film-card-delete bevel-out"
         >
           <X className="size-3" />
         </button>
       </div>
+
+      {/* Info below poster */}
       <div className="p-1.5">
         <p
           className="truncate text-[10px] font-bold leading-tight text-(--cl-ink)"
@@ -117,6 +141,22 @@ function FilmCard({
         </p>
         {film.year ? (
           <p className="text-[9px] text-(--chrome-dark)">{film.year}</p>
+        ) : null}
+        {/* Star rating dots */}
+        {film.rating ? (
+          <div className="mt-0.5 flex gap-px">
+            {[1, 2, 3, 4, 5].map((s) => (
+              <span
+                key={s}
+                className={cn(
+                  "text-[8px] leading-none",
+                  s <= film.rating! ? "text-yellow-500" : "text-(--chrome-darker)",
+                )}
+              >
+                ★
+              </span>
+            ))}
+          </div>
         ) : null}
       </div>
     </div>

@@ -350,6 +350,119 @@
   text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
 }
 
+/* ── Autocomplete search dropdown ────────────────────────── */
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: #fff;
+  border: 2px solid;
+  border-color: var(--chrome-dark) var(--chrome-light) var(--chrome-light)
+    var(--chrome-dark);
+  box-shadow:
+    inset 1px 1px 2px rgba(0, 0, 0, 0.1),
+    0 6px 16px rgba(0, 0, 0, 0.18);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.search-result-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  border-bottom: 1px dashed var(--chrome-darker);
+}
+.search-result-item:last-child {
+  border-bottom: none;
+}
+.search-result-item:hover {
+  background: var(--chrome);
+}
+
+.search-result-poster {
+  width: 32px;
+  height: 48px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.search-result-poster-placeholder {
+  width: 32px;
+  height: 48px;
+  background: var(--chrome);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+/* ── Film detail modal ────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+  animation: fade-in 0.15s ease both;
+}
+
+.modal-panel {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--chrome);
+  border: 2px solid;
+  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark)
+    var(--chrome-light);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-light),
+    inset -2px -2px 0 var(--chrome-darker),
+    0 24px 64px rgba(0, 0, 0, 0.5);
+  animation: modal-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+
+.modal-poster {
+  width: 100px;
+  height: 150px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* ── Recommendation poster ────────────────────────────────── */
+.rec-poster {
+  width: 90px;
+  height: 135px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.rec-small-poster {
+  width: 36px;
+  height: 54px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* ── Similar panel poster ─────────────────────────────────── */
+.similar-poster {
+  width: 48px;
+  height: 72px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 /* ── Film poster grid ─────────────────────────────────────── */
 .film-grid {
   display: grid;
@@ -401,4 +514,15 @@
 }
 .film-card:hover .film-card-delete {
   opacity: 1;
+}
+
+/* ── Animations ───────────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0 }
+  to   { opacity: 1 }
+}
+
+@keyframes modal-pop {
+  0%   { transform: scale(0.92) translateY(12px); opacity: 0 }
+  100% { transform: scale(1) translateY(0);       opacity: 1 }
 }

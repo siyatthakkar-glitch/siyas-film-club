@@ -4,16 +4,18 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { AddFilmForm } from "@/components/watchlist/add-film-form";
+import { FilmDetailModal } from "@/components/watchlist/film-detail-modal";
 import { FilmGrid } from "@/components/watchlist/film-grid";
 import { MoodPicker } from "@/components/watchlist/mood-picker";
 import { RecommendationCard } from "@/components/watchlist/recommendation-card";
+import { SimilarPanel } from "@/components/watchlist/similar-panel";
 import {
   ScreenPanel,
   WardrobeFrame,
 } from "@/components/watchlist/wardrobe-frame";
 import { useWatchlist } from "@/hooks/use-watchlist";
+import type { Film, Recommendation } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import type { Recommendation } from "@/lib/types";
 
 const FALLBACK_ERROR =
   "My film computer is totally buggin' – try again in a sec.";
@@ -50,11 +52,13 @@ function errorMessage(data: unknown): string {
 type Tab = "vault" | "oracle";
 
 export default function Home() {
-  const { films, hydrated, addFilm, removeFilm } = useWatchlist();
+  const { films, hydrated, addFilm, removeFilm, updateFilm } = useWatchlist();
   const [activeTab, setActiveTab] = useState<Tab>("vault");
   const [picks, setPicks] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedFilm, setSelectedFilm] = useState<Film | null>(null);
+  const [similarOpen, setSimilarOpen] = useState(false);
 
   async function handleAddFilm(title: string, tags: string[]) {
     try {
@@ -98,7 +102,14 @@ export default function Home() {
         return;
       }
       const result = data as { picks: Recommendation[] };
-      setPicks(result.picks ?? []);
+      // Enrich picks with poster from the local vault
+      const enriched = (result.picks ?? []).map((pick) => ({
+        ...pick,
+        poster: films.find(
+          (f) => f.title.toLowerCase() === pick.title.toLowerCase(),
+        )?.poster,
+      }));
+      setPicks(enriched);
     } catch {
       setError(FALLBACK_ERROR);
       toast.error(FALLBACK_ERROR);
@@ -107,64 +118,94 @@ export default function Home() {
     }
   }
 
+  // The seed film for "more like this" is the most recently added.
+  const seedFilm = films[0] ?? null;
+
   return (
-    <WardrobeFrame>
-      {/* Tab switcher */}
-      <div className="flex gap-0">
-        <button
-          type="button"
-          className={cn("tab-btn flex-1", activeTab === "vault" && "tab-btn-active")}
-          onClick={() => setActiveTab("vault")}
-        >
-          🎬 the vault
-        </button>
-        <button
-          type="button"
-          className={cn("tab-btn flex-1", activeTab === "oracle" && "tab-btn-active")}
-          onClick={() => setActiveTab("oracle")}
-        >
-          ✨ mood matcher
-        </button>
-      </div>
-
-      {/* Vault tab */}
-      {activeTab === "vault" && (
-        <>
-          <ScreenPanel title="add to your vault">
-            <AddFilmForm onAdd={handleAddFilm} />
-          </ScreenPanel>
-          <ScreenPanel
-            title={
-              hydrated
-                ? `your collection – ${films.length} film${films.length !== 1 ? "s" : ""}`
-                : "your collection"
-            }
+    <>
+      <WardrobeFrame onMore={() => setSimilarOpen(true)}>
+        {/* Tab switcher */}
+        <div className="flex">
+          <button
+            type="button"
+            className={cn(
+              "tab-btn flex-1",
+              activeTab === "vault" && "tab-btn-active",
+            )}
+            onClick={() => setActiveTab("vault")}
           >
-            <FilmGrid films={films} hydrated={hydrated} onRemove={removeFilm} />
-          </ScreenPanel>
-        </>
-      )}
+            🎬 the vault
+            {hydrated && films.length > 0 && (
+              <span className="ml-1.5 opacity-70">({films.length})</span>
+            )}
+          </button>
+          <button
+            type="button"
+            className={cn(
+              "tab-btn flex-1",
+              activeTab === "oracle" && "tab-btn-active",
+            )}
+            onClick={() => setActiveTab("oracle")}
+          >
+            ✨ mood matcher
+          </button>
+        </div>
 
-      {/* Mood Matcher tab */}
-      {activeTab === "oracle" && (
-        <>
-          <ScreenPanel title="how are you feeling?">
-            <MoodPicker
-              disabled={hydrated && films.length === 0}
-              loading={loading}
-              onPick={getRecommendation}
-            />
-          </ScreenPanel>
+        {/* Vault tab */}
+        {activeTab === "vault" && (
+          <>
+            <ScreenPanel title="add to your vault">
+              <AddFilmForm onAdd={handleAddFilm} />
+            </ScreenPanel>
+            <ScreenPanel title="your collection">
+              <FilmGrid
+                films={films}
+                hydrated={hydrated}
+                onRemove={removeFilm}
+                onSelect={setSelectedFilm}
+              />
+            </ScreenPanel>
+          </>
+        )}
 
-          {(loading || error || picks.length > 0) && (
-            <RecommendationCard
-              picks={picks}
-              loading={loading}
-              error={error}
-            />
-          )}
-        </>
-      )}
-    </WardrobeFrame>
+        {/* Mood Matcher tab */}
+        {activeTab === "oracle" && (
+          <>
+            <ScreenPanel title="how are you feeling?">
+              <MoodPicker
+                disabled={hydrated && films.length === 0}
+                loading={loading}
+                onPick={getRecommendation}
+              />
+            </ScreenPanel>
+
+            {(loading || error || picks.length > 0) && (
+              <RecommendationCard
+                picks={picks}
+                loading={loading}
+                error={error}
+              />
+            )}
+          </>
+        )}
+      </WardrobeFrame>
+
+      {/* Film detail modal */}
+      <FilmDetailModal
+        film={selectedFilm}
+        onClose={() => setSelectedFilm(null)}
+        onUpdate={updateFilm}
+        onRemove={removeFilm}
+      />
+
+      {/* Similar films drawer */}
+      <SimilarPanel
+        seedFilm={seedFilm}
+        allFilms={films}
+        open={similarOpen}
+        onClose={() => setSimilarOpen(false)}
+        onAdd={handleAddFilm}
+      />
+    </>
   );
 }

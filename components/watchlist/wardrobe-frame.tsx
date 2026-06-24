@@ -7,9 +7,11 @@ const NAV_ITEMS = ["mood", "cravings", "vibes", "genres", "faves"];
 export function WardrobeFrame({
   children,
   headerRight,
+  onMore,
 }: {
   children: ReactNode;
   headerRight?: ReactNode;
+  onMore?: () => void;
 }) {
   return (
     <div className="flex min-h-screen w-full items-center justify-center p-3 sm:p-6">
@@ -27,16 +29,17 @@ export function WardrobeFrame({
 
           <div className="flex flex-col gap-3 p-3 sm:p-4">{children}</div>
 
-          <nav
-            aria-hidden="true"
-            className="title-bar flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5 text-[0.7rem]"
-          >
+          <nav className="title-bar flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5 text-[0.7rem]">
             {NAV_ITEMS.map((item) => (
               <span key={item}>{item}</span>
             ))}
-            <span className="bevel-out ml-auto px-2 py-0.5 tracking-wider">
+            <button
+              type="button"
+              onClick={onMore}
+              className="bevel-out ml-auto px-2 py-0.5 tracking-wider"
+            >
               more
-            </span>
+            </button>
           </nav>
         </div>
       </div>
