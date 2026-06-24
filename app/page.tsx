@@ -1,10 +1,11 @@
 "use client";
 
+import { UserButton } from "@clerk/nextjs";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { AddFilmForm } from "@/components/watchlist/add-film-form";
-import { FilmList } from "@/components/watchlist/film-list";
+import { FilmGrid } from "@/components/watchlist/film-grid";
 import { MoodPicker } from "@/components/watchlist/mood-picker";
 import { RecommendationCard } from "@/components/watchlist/recommendation-card";
 import {
@@ -12,16 +13,19 @@ import {
   WardrobeFrame,
 } from "@/components/watchlist/wardrobe-frame";
 import { useWatchlist } from "@/hooks/use-watchlist";
+import { cn } from "@/lib/utils";
 import type { Recommendation } from "@/lib/types";
 
 const FALLBACK_ERROR =
-  "My wardrobe computer is totally buggin' – try again in a sec.";
+  "My film computer is totally buggin' – try again in a sec.";
 
 type FoundFilmInfo = {
   found: true;
   title?: string;
+  year?: string;
   genres?: string[];
   description?: string;
+  poster?: string;
 };
 
 function isFoundFilmInfo(data: unknown): data is FoundFilmInfo {
@@ -44,16 +48,15 @@ function errorMessage(data: unknown): string {
   return FALLBACK_ERROR;
 }
 
+type Tab = "vault" | "oracle";
+
 export default function Home() {
   const { films, hydrated, addFilm, removeFilm } = useWatchlist();
-  const [recommendation, setRecommendation] = useState<Recommendation | null>(
-    null,
-  );
+  const [activeTab, setActiveTab] = useState<Tab>("vault");
+  const [picks, setPicks] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Add a film, enriching it with genre + a one-liner from OMDb when possible.
-  // The lookup never blocks the add: any miss or failure just stores what was typed.
   async function handleAddFilm(title: string, tags: string[]) {
     try {
       const response = await fetch(
@@ -62,10 +65,12 @@ export default function Home() {
       if (response.ok) {
         const data: unknown = await response.json();
         if (isFoundFilmInfo(data)) {
-          addFilm(
+          await addFilm(
             data.title ?? title,
             [...tags, ...(data.genres ?? [])],
             data.description,
+            data.poster,
+            data.year,
           );
           return;
         }
@@ -73,13 +78,13 @@ export default function Home() {
     } catch {
       // Network hiccup – fall through and add what the user typed.
     }
-    addFilm(title, tags);
+    await addFilm(title, tags);
   }
 
   async function getRecommendation(mood: string) {
     setLoading(true);
     setError(null);
-    setRecommendation(null);
+    setPicks([]);
     try {
       const response = await fetch("/api/recommend", {
         method: "POST",
@@ -93,7 +98,8 @@ export default function Home() {
         toast.error(message);
         return;
       }
-      setRecommendation(data as Recommendation);
+      const result = data as { picks: Recommendation[] };
+      setPicks(result.picks ?? []);
     } catch {
       setError(FALLBACK_ERROR);
       toast.error(FALLBACK_ERROR);
@@ -103,29 +109,63 @@ export default function Home() {
   }
 
   return (
-    <WardrobeFrame>
-      <ScreenPanel title="my watchlist">
-        <AddFilmForm onAdd={handleAddFilm} />
-        <div className="mt-3">
-          <FilmList films={films} hydrated={hydrated} onRemove={removeFilm} />
-        </div>
-      </ScreenPanel>
+    <WardrobeFrame headerRight={<UserButton />}>
+      {/* Tab switcher */}
+      <div className="flex gap-0">
+        <button
+          type="button"
+          className={cn("tab-btn flex-1", activeTab === "vault" && "tab-btn-active")}
+          onClick={() => setActiveTab("vault")}
+        >
+          🎬 the vault
+        </button>
+        <button
+          type="button"
+          className={cn("tab-btn flex-1", activeTab === "oracle" && "tab-btn-active")}
+          onClick={() => setActiveTab("oracle")}
+        >
+          ✨ mood matcher
+        </button>
+      </div>
 
-      <ScreenPanel title="how are you feeling?">
-        <MoodPicker
-          disabled={hydrated && films.length === 0}
-          loading={loading}
-          onPick={getRecommendation}
-        />
-      </ScreenPanel>
+      {/* Vault tab */}
+      {activeTab === "vault" && (
+        <>
+          <ScreenPanel title="add to your vault">
+            <AddFilmForm onAdd={handleAddFilm} />
+          </ScreenPanel>
+          <ScreenPanel
+            title={
+              hydrated
+                ? `your collection – ${films.length} film${films.length !== 1 ? "s" : ""}`
+                : "your collection"
+            }
+          >
+            <FilmGrid films={films} hydrated={hydrated} onRemove={removeFilm} />
+          </ScreenPanel>
+        </>
+      )}
 
-      {loading || error || recommendation ? (
-        <RecommendationCard
-          recommendation={recommendation}
-          loading={loading}
-          error={error}
-        />
-      ) : null}
+      {/* Mood Matcher tab */}
+      {activeTab === "oracle" && (
+        <>
+          <ScreenPanel title="how are you feeling?">
+            <MoodPicker
+              disabled={hydrated && films.length === 0}
+              loading={loading}
+              onPick={getRecommendation}
+            />
+          </ScreenPanel>
+
+          {(loading || error || picks.length > 0) && (
+            <RecommendationCard
+              picks={picks}
+              loading={loading}
+              error={error}
+            />
+          )}
+        </>
+      )}
     </WardrobeFrame>
   );
 }

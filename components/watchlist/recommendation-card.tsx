@@ -3,13 +3,13 @@
 import type { Recommendation } from "@/lib/types";
 
 type RecommendationCardProps = {
-  recommendation: Recommendation | null;
+  picks: Recommendation[];
   loading: boolean;
   error: string | null;
 };
 
 export function RecommendationCard({
-  recommendation,
+  picks,
   loading,
   error,
 }: RecommendationCardProps) {
@@ -17,10 +17,10 @@ export function RecommendationCard({
     return (
       <div className="bevel-in flex flex-col items-center gap-2 p-6 text-center">
         <p className="animate-searching text-lg text-(--cl-blue-deep)">
-          searching the wardrobe…
+          scanning the screening room…
         </p>
         <p className="text-xs text-(--chrome-dark)">
-          rifling through your rolodex of films
+          combing through your vault…
         </p>
       </div>
     );
@@ -35,24 +35,45 @@ export function RecommendationCard({
     );
   }
 
-  if (!recommendation) return null;
+  if (picks.length === 0) return null;
+
+  const [first, ...rest] = picks;
 
   return (
-    // `key` remounts the card per result so the reveal animation re-fires.
-    <div key={recommendation.title} className="bevel-in overflow-hidden">
+    <div key={first.title} className="bevel-in overflow-hidden">
       <div className="plaid flex flex-col items-center gap-3 p-6 text-center">
         <span className="animate-match match-banner text-5xl sm:text-6xl">
           MATCH!
         </span>
         <div className="bevel-out animate-match max-w-md px-4 py-2.5">
-          <p className="text-xl font-bold text-(--cl-ink)">
-            {recommendation.title}
-          </p>
+          <p className="text-xl font-bold text-(--cl-ink)">{first.title}</p>
         </div>
         <div className="bevel-in max-w-md bg-white/90 px-4 py-3">
-          <p className="text-sm text-(--cl-ink)">{recommendation.reason}</p>
+          <p className="text-sm text-(--cl-ink)">{first.reason}</p>
         </div>
       </div>
+
+      {rest.length > 0 ? (
+        <div className="flex flex-col gap-2 bg-white p-3">
+          <p className="text-[0.65rem] tracking-widest text-(--chrome-dark) uppercase">
+            also consider
+          </p>
+          {rest.map((rec, i) => (
+            <div
+              key={rec.title}
+              className="bevel-in flex items-start gap-3 px-3 py-2.5"
+            >
+              <span className="bevel-out flex size-6 shrink-0 items-center justify-center text-xs font-bold text-(--cl-blue-deep)">
+                {i + 2}
+              </span>
+              <div className="flex flex-col gap-0.5">
+                <p className="text-sm font-bold text-(--cl-ink)">{rec.title}</p>
+                <p className="text-xs text-(--chrome-dark)">{rec.reason}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -6,6 +6,7 @@ type OmdbResponse = {
   Year?: string;
   Genre?: string;
   Plot?: string;
+  Poster?: string;
   Error?: string;
 };
 
@@ -15,6 +16,7 @@ export type FilmInfo = {
   year?: string;
   genres?: string[];
   description?: string;
+  poster?: string;
 };
 
 /**
@@ -56,12 +58,16 @@ export async function GET(request: Request) {
     const description =
       data.Plot && data.Plot !== "N/A" ? data.Plot : undefined;
 
+    const poster =
+      data.Poster && data.Poster !== "N/A" ? data.Poster : undefined;
+
     return NextResponse.json({
       found: true,
       title: data.Title ?? title,
       year: data.Year,
       genres,
       description,
+      poster,
     } satisfies FilmInfo);
   } catch (error) {
     console.error("film-info lookup failed", error);

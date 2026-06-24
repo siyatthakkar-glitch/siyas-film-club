@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
@@ -20,9 +21,9 @@ const pixelify = Pixelify_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "As If! – your watchlist mood-matcher",
+  title: "As If! – your personal film club",
   description:
-    "Tell it your mood and let Cher's wardrobe computer pick tonight's film from your watchlist.",
+    "Tell it your mood and let the film computer pick tonight's screening from your vault.",
 };
 
 export default function RootLayout({
@@ -31,14 +32,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en-GB"
-      className={`${geistSans.variable} ${geistMono.variable} ${pixelify.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        {children}
-        <Toaster theme="light" position="bottom-center" />
-      </body>
-    </html>
+    <ClerkProvider>
+      <html
+        lang="en-GB"
+        className={`${geistSans.variable} ${geistMono.variable} ${pixelify.variable} h-full antialiased`}
+      >
+        <body className="min-h-full flex flex-col">
+          {children}
+          <Toaster theme="light" position="bottom-center" />
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

@@ -4,6 +4,10 @@ export type Film = {
   tags: string[];
   /** Short one-line description, fetched from OMDb when available. */
   description?: string;
+  /** Poster image URL from OMDb. */
+  poster?: string;
+  /** Release year from OMDb. */
+  year?: string;
 };
 
 export type Recommendation = {

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import { Sparkles } from "lucide-react";
+import { useState, type FormEvent } from "react";
 
 const PRESETS = [
   "i've had a long day",
@@ -49,7 +49,8 @@ export function MoodPicker({ disabled, loading, onPick }: MoodPickerProps) {
           disabled={busy || mood.trim() === ""}
           className="bevel-out flex items-center justify-center gap-1.5 px-4 py-1.5 text-sm tracking-wider"
         >
-          <Sparkles className="size-4" /> {loading ? "dressing…" : "dress me"}
+          <Sparkles className="size-4" />
+          {loading ? "screening…" : "screen me"}
         </button>
       </form>
 
@@ -72,7 +73,7 @@ export function MoodPicker({ disabled, loading, onPick }: MoodPickerProps) {
 
       {disabled ? (
         <p className="text-xs text-(--chrome-dark)">
-          {"add a film to your list and I'll pick one for you."}
+          {"add a film to your vault and I'll pick one for you."}
         </p>
       ) : null}
     </div>

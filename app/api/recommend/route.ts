@@ -20,18 +20,32 @@ const requestSchema = z.object({
 });
 
 const recommendationSchema = z.object({
-  title: z
-    .string()
-    .describe("The exact title of the chosen film, copied from the watchlist"),
-  reason: z
-    .string()
-    .describe("One or two playful sentences in Cher Horowitz's voice"),
+  picks: z
+    .array(
+      z.object({
+        title: z
+          .string()
+          .describe(
+            "The exact title of the chosen film, copied from the watchlist",
+          ),
+        reason: z
+          .string()
+          .describe("One or two playful sentences in Cher Horowitz's voice"),
+      }),
+    )
+    .length(3)
+    .describe(
+      "Three film picks ranked best to third-best for the given mood, all from the watchlist",
+    ),
 });
 
-const SYSTEM_PROMPT = `You are Cher Horowitz from Clueless – bubbly, warm, fashionable, a little dramatic. The user keeps a watchlist of films and will tell you their current mood. Pick exactly one film from their list that best suits the mood. You must only ever choose from the films provided, never invent one. Reply in character: upbeat, playful, lightly using 90s Valley-girl slang, but keep it brief.`;
+const SYSTEM_PROMPT = `You are Cher Horowitz from Clueless – bubbly, warm, a little dramatic. The user keeps a vault of films and will tell you their current mood. Pick exactly three films from their list that best suit the mood, ranked from best match to third-best. You must only ever choose from the films provided, never invent one. Reply in character: upbeat, playful, lightly using 90s Valley-girl slang, but keep each reason brief.`;
 
-function randomFilm(films: Film[]): Film {
-  return films[Math.floor(Math.random() * films.length)];
+function randomFilm(films: Film[], exclude: string[]): Film {
+  const pool = films.filter((f) => !exclude.includes(f.title));
+  return pool.length
+    ? pool[Math.floor(Math.random() * pool.length)]
+    : films[Math.floor(Math.random() * films.length)];
 }
 
 export async function POST(request: Request) {
@@ -63,7 +77,7 @@ export async function POST(request: Request) {
     })
     .join("\n");
 
-  const userMessage = `My mood: ${mood}\n\nMy watchlist:\n${filmLines}`;
+  const userMessage = `My mood: ${mood}\n\nMy vault:\n${filmLines}`;
 
   try {
     const { object } = await generateObject({
@@ -73,24 +87,34 @@ export async function POST(request: Request) {
       prompt: userMessage,
     });
 
-    // Guardrail: only ever return a film that is actually on the list. If Claude
-    // goes rogue, fall back to a random pick with a generic in-character line.
-    const match = films.find(
-      (film) => film.title.toLowerCase() === object.title.trim().toLowerCase(),
-    );
-    const result: Recommendation = match
-      ? { title: match.title, reason: object.reason }
-      : {
-          title: randomFilm(films).title,
-          reason:
-            "Ooh, this one's totally calling your name – trust me, it's so you.",
-        };
+    // Validate each pick against the actual list; substitute randoms for any
+    // invented titles so we never surface a film the user didn't add.
+    const usedTitles: string[] = [];
+    const picks: Recommendation[] = object.picks.map((pick) => {
+      const match = films.find(
+        (f) => f.title.toLowerCase() === pick.title.trim().toLowerCase(),
+      );
+      if (match && !usedTitles.includes(match.title)) {
+        usedTitles.push(match.title);
+        return { title: match.title, reason: pick.reason };
+      }
+      const fallback = randomFilm(films as Film[], usedTitles);
+      usedTitles.push(fallback.title);
+      return {
+        title: fallback.title,
+        reason: "Ooh, this one's totally calling your name – trust me!",
+      };
+    });
 
-    return NextResponse.json(result);
+    // If the list has fewer than 3 films, trim to what's available.
+    return NextResponse.json({ picks: picks.slice(0, films.length) });
   } catch (error) {
     console.error("recommend route failed", error);
     return NextResponse.json(
-      { error: "My wardrobe computer is totally buggin' – try again in a sec." },
+      {
+        error:
+          "My film computer is totally buggin' – try again in a sec.",
+      },
       { status: 500 },
     );
   }

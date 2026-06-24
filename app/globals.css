@@ -321,3 +321,84 @@
 .animate-searching {
   animation: screen-flicker 0.9s ease-in-out infinite;
 }
+
+/* ── Tabs ─────────────────────────────────────────────────── */
+.tab-btn {
+  padding: 5px 10px;
+  font-family: var(--font-pixel), ui-monospace, monospace;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border: 2px solid;
+  background: var(--chrome);
+  border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark)
+    var(--chrome-light);
+  box-shadow:
+    inset 1px 1px 0 var(--chrome-light),
+    inset -2px -2px 0 var(--chrome-darker);
+  color: var(--cl-ink);
+}
+.tab-btn:hover:not(.tab-btn-active) {
+  background: var(--chrome-light);
+}
+.tab-btn-active {
+  background: linear-gradient(180deg, #4257c9, #2b3aa0);
+  color: #fff;
+  border-color: #8093e6 var(--cl-blue-deep) var(--cl-blue-deep) #8093e6;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.2);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ── Film poster grid ─────────────────────────────────────── */
+.film-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 8px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.film-card {
+  position: relative;
+  cursor: default;
+  transition: transform 0.1s ease;
+}
+.film-card:hover {
+  transform: scale(1.04);
+  z-index: 1;
+}
+
+.film-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.film-poster-placeholder {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  background: var(--chrome);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.film-card-delete {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+  padding: 0;
+}
+.film-card:hover .film-card-delete {
+  opacity: 1;
+}
