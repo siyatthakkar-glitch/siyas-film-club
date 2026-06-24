@@ -2,12 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import {
-  addFilmAction,
-  getFilmsAction,
-  removeFilmAction,
-} from "@/lib/film-actions";
 import type { Film } from "@/lib/types";
+
+const STORAGE_KEY = "as-if:watchlist";
 
 function dedupeTags(tags: string[]): string[] {
   const seen = new Set<string>();
@@ -28,13 +25,23 @@ export function useWatchlist() {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    getFilmsAction()
-      .then((data) => {
-        setFilms(data);
-        setHydrated(true);
-      })
-      .catch(() => setHydrated(true));
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) setFilms(JSON.parse(raw) as Film[]);
+    } catch {
+      // Malformed or unavailable storage – start fresh.
+    }
+    setHydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(films));
+    } catch {
+      // Storage may be full or blocked – non-fatal.
+    }
+  }, [films, hydrated]);
 
   const addFilm = useCallback(
     async (
@@ -46,25 +53,23 @@ export function useWatchlist() {
     ) => {
       const trimmed = title.trim();
       if (!trimmed) return;
-      const newFilm: Film = {
-        id: crypto.randomUUID(),
-        title: trimmed,
-        tags: dedupeTags(tags),
-        description: description?.trim() || undefined,
-        poster,
-        year,
-      };
-      // Optimistic update — show immediately, persist in background.
-      setFilms((prev) => [newFilm, ...prev]);
-      await addFilmAction(newFilm);
+      setFilms((prev) => [
+        {
+          id: crypto.randomUUID(),
+          title: trimmed,
+          tags: dedupeTags(tags),
+          description: description?.trim() || undefined,
+          poster,
+          year,
+        },
+        ...prev,
+      ]);
     },
     [],
   );
 
   const removeFilm = useCallback(async (id: string) => {
-    // Optimistic update — remove immediately, persist in background.
     setFilms((prev) => prev.filter((f) => f.id !== id));
-    await removeFilmAction(id);
   }, []);
 
   return { films, hydrated, addFilm, removeFilm };

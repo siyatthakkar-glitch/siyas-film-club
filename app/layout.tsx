@@ -1,4 +1,3 @@
-import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Pixelify_Sans } from "next/font/google";
 import "./globals.css";
@@ -32,16 +31,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
-      <html
-        lang="en-GB"
-        className={`${geistSans.variable} ${geistMono.variable} ${pixelify.variable} h-full antialiased`}
-      >
-        <body className="min-h-full flex flex-col">
-          {children}
-          <Toaster theme="light" position="bottom-center" />
-        </body>
-      </html>
-    </ClerkProvider>
+    <html
+      lang="en-GB"
+      className={`${geistSans.variable} ${geistMono.variable} ${pixelify.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster theme="light" position="bottom-center" />
+      </body>
+    </html>
   );
 }

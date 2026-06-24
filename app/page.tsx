@@ -1,6 +1,5 @@
 "use client";
 
-import { UserButton } from "@clerk/nextjs";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -109,7 +108,7 @@ export default function Home() {
   }
 
   return (
-    <WardrobeFrame headerRight={<UserButton />}>
+    <WardrobeFrame>
       {/* Tab switcher */}
       <div className="flex gap-0">
         <button
