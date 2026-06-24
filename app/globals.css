@@ -1,0 +1,323 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────
+   "As If!" — Clueless wardrobe-computer pastiche
+   ─────────────────────────────────────────────────────────── */
+
+/* Clueless palette + a few shadcn token overrides so the reused
+   primitives (Input, Badge, Toaster) read on-theme. Later :root wins. */
+:root {
+  --cl-yellow: #f4c81e;
+  --cl-yellow-deep: #e0a90a;
+  --cl-pink: #ff3d9a;
+  --cl-blue: #3a4fc9;
+  --cl-blue-deep: #1c277a;
+  --cl-ink: #1a1530;
+
+  /* warm 90s "computer beige/grey" chrome */
+  --chrome: #d7d2c4;
+  --chrome-light: #fffefb;
+  --chrome-dark: #8a8475;
+  --chrome-darker: #b3ad9d;
+
+  --background: #f7e2ef; /* soft bubblegum desk behind the monitor */
+  --foreground: var(--cl-ink);
+  --primary: var(--cl-pink);
+  --primary-foreground: #ffffff;
+  --ring: var(--cl-pink);
+  --radius: 0.5rem;
+}
+
+.font-pixel {
+  font-family: var(--font-pixel), ui-monospace, "Courier New", monospace;
+}
+
+@layer components {
+  /* The monitor surround */
+  .crt-bezel {
+    background: linear-gradient(155deg, #d8cfb8, #b3a98f 70%, #9b9279);
+    border-radius: 26px;
+    padding: clamp(12px, 3vw, 26px);
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.55),
+      inset 0 -5px 12px rgba(0, 0, 0, 0.28),
+      0 18px 44px rgba(60, 20, 50, 0.45);
+  }
+
+  /* The screen inside the monitor */
+  .crt-screen {
+    border-radius: 12px;
+    box-shadow:
+      inset 0 0 0 2px #7a7466,
+      inset 0 0 22px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+  }
+
+  /* Stylised cheetah/leopard print for chrome + side panels */
+  .leopard {
+    background-color: #e7c594;
+    background-image:
+      radial-gradient(circle at 50% 50%, #6b3f1d 0 5px, transparent 6px),
+      radial-gradient(
+        circle at 50% 50%,
+        transparent 7px,
+        #34210e 8px 11px,
+        transparent 12px
+      ),
+      radial-gradient(circle at 50% 50%, #6b3f1d 0 4px, transparent 5px),
+      radial-gradient(
+        circle at 50% 50%,
+        transparent 6px,
+        #34210e 7px 10px,
+        transparent 11px
+      );
+    background-size: 58px 58px, 58px 58px, 58px 58px, 58px 58px;
+    background-position: 0 0, 0 0, 29px 29px, 29px 29px;
+  }
+
+  /* Cher's yellow plaid — the hero garment motif */
+  .plaid {
+    background-color: var(--cl-yellow);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 16px,
+        rgba(0, 0, 0, 0.22) 16px 19px,
+        transparent 19px 30px,
+        rgba(255, 255, 255, 0.45) 30px 33px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 16px,
+        rgba(0, 0, 0, 0.22) 16px 19px,
+        transparent 19px 30px,
+        rgba(255, 255, 255, 0.45) 30px 33px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 33px,
+        rgba(214, 40, 40, 0.28) 33px 36px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 33px,
+        rgba(214, 40, 40, 0.28) 33px 36px
+      );
+  }
+
+  /* Blue beveled title bar */
+  .title-bar {
+    background: linear-gradient(180deg, #4257c9, #2b3aa0);
+    color: #fff;
+    border: 2px solid;
+    border-color: #8093e6 var(--cl-blue-deep) var(--cl-blue-deep) #8093e6;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  /* Raised 3D button */
+  .bevel-out {
+    background: var(--chrome);
+    border: 2px solid;
+    border-color: var(--chrome-light) var(--chrome-dark) var(--chrome-dark)
+      var(--chrome-light);
+    box-shadow:
+      inset 1px 1px 0 var(--chrome-light),
+      inset -2px -2px 0 var(--chrome-darker);
+    color: var(--cl-ink);
+  }
+  .bevel-out:not(:disabled):active {
+    border-color: var(--chrome-dark) var(--chrome-light) var(--chrome-light)
+      var(--chrome-dark);
+    box-shadow: inset 2px 2px 0 var(--chrome-darker);
+  }
+  .bevel-out:disabled {
+    opacity: 0.55;
+  }
+
+  /* Inset surface — fields and framed panels */
+  .bevel-in {
+    background: #fff;
+    border: 2px solid;
+    border-color: var(--chrome-dark) var(--chrome-light) var(--chrome-light)
+      var(--chrome-dark);
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.18);
+  }
+
+  /* The big "MATCH!" reveal banner */
+  .match-banner {
+    font-family: var(--font-pixel), ui-monospace, monospace;
+    font-weight: 700;
+    color: #fff;
+    -webkit-text-stroke: 3px var(--cl-blue-deep);
+    paint-order: stroke fill;
+    text-shadow:
+      0 4px 0 var(--cl-pink),
+      0 6px 8px rgba(0, 0, 0, 0.4);
+    letter-spacing: 0.05em;
+    line-height: 0.95;
+  }
+}
+
+@keyframes match-pop {
+  0% {
+    transform: scale(0.4) rotate(-8deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.14) rotate(3deg);
+    opacity: 1;
+  }
+  78% {
+    transform: scale(0.95) rotate(-1.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+.animate-match {
+  animation: match-pop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1.2) both;
+}
+
+@keyframes screen-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.animate-searching {
+  animation: screen-flicker 0.9s ease-in-out infinite;
+}
