@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AddFilmForm } from "@/components/watchlist/add-film-form";
@@ -14,7 +14,8 @@ import {
   WardrobeFrame,
 } from "@/components/watchlist/wardrobe-frame";
 import { useWatchlist } from "@/hooks/use-watchlist";
-import type { Film, Recommendation } from "@/lib/types";
+import { useTheme } from "@/hooks/use-theme";
+import type { Film, Recommendation, VaultFilter } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const FALLBACK_ERROR =
@@ -52,13 +53,70 @@ function errorMessage(data: unknown): string {
 type Tab = "vault" | "oracle";
 
 export default function Home() {
-  const { films, hydrated, addFilm, removeFilm, updateFilm } = useWatchlist();
+  const {
+    films,
+    hydrated,
+    addFilm,
+    removeFilm,
+    updateFilm,
+    userId,
+    userEmail,
+    signIn,
+    signOut,
+    supabaseEnabled,
+  } = useWatchlist();
+  const { theme, setTheme } = useTheme();
+
   const [activeTab, setActiveTab] = useState<Tab>("vault");
   const [picks, setPicks] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedFilm, setSelectedFilm] = useState<Film | null>(null);
   const [similarOpen, setSimilarOpen] = useState(false);
+  const [vaultFilter, setVaultFilter] = useState<VaultFilter>({ type: "all" });
+
+  // Club name — SSR-safe: default "Film Club", then read from localStorage on mount
+  const [clubName, setClubNameState] = useState("Film Club");
+  useEffect(() => {
+    const stored = window.localStorage.getItem("as-if:club-name");
+    if (stored) setClubNameState(stored);
+  }, []);
+
+  function setClubName(name: string) {
+    const trimmed = name.trim() || "Film Club";
+    setClubNameState(trimmed);
+    try {
+      window.localStorage.setItem("as-if:club-name", trimmed);
+    } catch {}
+  }
+
+  function handleNavAction(action: string) {
+    switch (action) {
+      case "mood":
+      case "vibes":
+        setActiveTab("oracle");
+        break;
+      case "faves":
+        setActiveTab("vault");
+        setVaultFilter({ type: "faves" });
+        break;
+      case "genres":
+        setActiveTab("vault");
+        setVaultFilter({ type: "genres" });
+        break;
+      case "cravings": {
+        if (films.length === 0) {
+          toast.error("your vault is empty — add some films first!");
+          return;
+        }
+        const pick = films[Math.floor(Math.random() * films.length)];
+        toast.success(`tonight's craving: ${pick.title}`, {
+          description: pick.year ? `(${pick.year})` : undefined,
+        });
+        break;
+      }
+    }
+  }
 
   async function handleAddFilm(title: string, tags: string[]) {
     try {
@@ -102,7 +160,6 @@ export default function Home() {
         return;
       }
       const result = data as { picks: Recommendation[] };
-      // Enrich picks with poster from the local vault
       const enriched = (result.picks ?? []).map((pick) => ({
         ...pick,
         poster: films.find(
@@ -118,12 +175,22 @@ export default function Home() {
     }
   }
 
-  // The seed film for "more like this" is the most recently added.
   const seedFilm = films[0] ?? null;
 
   return (
     <>
-      <WardrobeFrame onMore={() => setSimilarOpen(true)}>
+      <WardrobeFrame
+        clubName={clubName}
+        onClubNameChange={setClubName}
+        theme={theme}
+        onThemeChange={setTheme}
+        onMore={() => setSimilarOpen(true)}
+        onNavAction={handleNavAction}
+        supabaseEnabled={supabaseEnabled}
+        userEmail={userEmail}
+        onSignIn={signIn}
+        onSignOut={signOut}
+      >
         {/* Tab switcher */}
         <div className="flex">
           <button
@@ -163,6 +230,8 @@ export default function Home() {
                 hydrated={hydrated}
                 onRemove={removeFilm}
                 onSelect={setSelectedFilm}
+                filter={vaultFilter}
+                onFilterChange={setVaultFilter}
               />
             </ScreenPanel>
           </>

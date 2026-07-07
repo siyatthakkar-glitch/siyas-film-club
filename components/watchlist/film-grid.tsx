@@ -4,13 +4,15 @@ import { Search, X } from "lucide-react";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
-import type { Film } from "@/lib/types";
+import type { Film, VaultFilter } from "@/lib/types";
 
 type FilmGridProps = {
   films: Film[];
   hydrated: boolean;
   onRemove: (id: string) => void;
   onSelect: (film: Film) => void;
+  filter?: VaultFilter;
+  onFilterChange?: (f: VaultFilter) => void;
 };
 
 export function FilmGrid({
@@ -18,6 +20,8 @@ export function FilmGrid({
   hydrated,
   onRemove,
   onSelect,
+  filter = { type: "all" },
+  onFilterChange,
 }: FilmGridProps) {
   const [query, setQuery] = useState("");
 
@@ -31,50 +35,126 @@ export function FilmGrid({
 
   if (films.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 py-8 text-center">
-        <p className="text-2xl">🎬</p>
-        <p className="text-(--cl-ink)">your vault is empty</p>
-        <p className="text-xs text-(--chrome-dark)">
-          search for a film above to get this party started
+      <div className="flex flex-col items-center gap-3 py-10 text-center">
+        <div className="text-5xl">🎬</div>
+        <p className="font-bold text-(--cl-ink)">your vault is empty!</p>
+        <p className="max-w-xs text-xs text-(--chrome-dark)">
+          search for a film above — click it from the dropdown to add it instantly
         </p>
       </div>
     );
   }
 
-  const filtered = query
-    ? films.filter(
-        (f) =>
-          f.title.toLowerCase().includes(query.toLowerCase()) ||
-          f.tags.some((t) => t.toLowerCase().includes(query.toLowerCase())),
-      )
-    : films;
+  // Unique tags across all films (for genre cloud)
+  const allTags = Array.from(
+    new Set(films.flatMap((f) => f.tags).map((t) => t.toLowerCase())),
+  )
+    .sort()
+    .slice(0, 24);
+
+  // Apply filters
+  let filtered = films;
+  if (filter.type === "faves") {
+    filtered = filtered.filter((f) => (f.rating ?? 0) >= 4);
+  } else if (filter.type === "genre") {
+    filtered = filtered.filter((f) =>
+      f.tags.some((t) => t.toLowerCase() === filter.tag.toLowerCase()),
+    );
+  }
+  if (query) {
+    filtered = filtered.filter(
+      (f) =>
+        f.title.toLowerCase().includes(query.toLowerCase()) ||
+        f.tags.some((t) => t.toLowerCase().includes(query.toLowerCase())),
+    );
+  }
+
+  const hasActiveFilter =
+    filter.type === "faves" || filter.type === "genre";
+
+  const ratedCount = films.filter((f) => f.rating).length;
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="bevel-in flex items-center gap-2 px-2">
-        <Search className="size-4 shrink-0 text-(--chrome-dark)" />
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="search your vault…"
-          className="h-8 flex-1 bg-transparent text-sm text-(--cl-ink) outline-none placeholder:text-(--chrome-dark)"
-        />
-        {query ? (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            aria-label="Clear search"
-            className="text-(--chrome-dark)"
-          >
-            <X className="size-3.5" />
-          </button>
-        ) : null}
+      {/* Stats row */}
+      <div className="flex items-center gap-3 text-[10px] text-(--chrome-dark)">
+        <span>🎬 {films.length} film{films.length !== 1 ? "s" : ""}</span>
+        {ratedCount > 0 && <span>⭐ {ratedCount} rated</span>}
+        {allTags.length > 0 && <span>🏷 {allTags.length} genres</span>}
       </div>
 
+      {/* Search row + active filter chip */}
+      <div className="flex items-center gap-2">
+        <div className="bevel-in flex flex-1 items-center gap-2 px-2">
+          <Search className="size-4 shrink-0 text-(--chrome-dark)" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              filter.type === "faves"
+                ? "search rated films…"
+                : "search your vault…"
+            }
+            className="h-8 flex-1 bg-transparent text-sm text-(--cl-ink) outline-none placeholder:text-(--chrome-dark)"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear search"
+              className="text-(--chrome-dark)"
+            >
+              <X className="size-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Active filter chip */}
+        {hasActiveFilter && (
+          <button
+            type="button"
+            onClick={() => onFilterChange?.({ type: "all" })}
+            className="bevel-out flex shrink-0 items-center gap-1 px-2 py-1 text-[10px]"
+          >
+            {filter.type === "faves"
+              ? "⭐ faves"
+              : `🏷 ${(filter as { type: "genre"; tag: string }).tag}`}
+            <X className="size-2.5" />
+          </button>
+        )}
+      </div>
+
+      {/* Genre tag cloud */}
+      {filter.type === "genres" && (
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => onFilterChange?.({ type: "all" })}
+            className="bevel-out px-2 py-0.5 text-[10px]"
+          >
+            × clear
+          </button>
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => onFilterChange?.({ type: "genre", tag })}
+              className="bevel-out px-2 py-0.5 text-[10px] capitalize"
+            >
+              {tag}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Count */}
       <p className="text-xs text-(--chrome-dark)">
-        {filtered.length} of {films.length} film{films.length !== 1 ? "s" : ""}
+        {filtered.length !== films.length
+          ? `${filtered.length} of ${films.length} films`
+          : `${films.length} film${films.length !== 1 ? "s" : ""}`}
       </p>
 
+      {/* Grid */}
       <div className="film-grid">
         {filtered.map((film) => (
           <FilmCard
@@ -85,6 +165,23 @@ export function FilmGrid({
           />
         ))}
       </div>
+
+      {/* Empty filter state */}
+      {filtered.length === 0 && (
+        <div className="py-6 text-center text-sm text-(--chrome-dark)">
+          no films match —
+          <button
+            type="button"
+            onClick={() => {
+              onFilterChange?.({ type: "all" });
+              setQuery("");
+            }}
+            className="ml-1 underline"
+          >
+            clear filter
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -117,7 +214,6 @@ function FilmCard({
           </div>
         )}
 
-        {/* Delete button */}
         <button
           type="button"
           onClick={(e) => {
@@ -131,7 +227,6 @@ function FilmCard({
         </button>
       </div>
 
-      {/* Info below poster */}
       <div className="p-1.5">
         <p
           className="truncate text-[10px] font-bold leading-tight text-(--cl-ink)"
@@ -142,7 +237,6 @@ function FilmCard({
         {film.year ? (
           <p className="text-[9px] text-(--chrome-dark)">{film.year}</p>
         ) : null}
-        {/* Star rating dots */}
         {film.rating ? (
           <div className="mt-0.5 flex gap-px">
             {[1, 2, 3, 4, 5].map((s) => (

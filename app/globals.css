@@ -267,7 +267,7 @@
 
   /* Inset surface — fields and framed panels */
   .bevel-in {
-    background: #fff;
+    background: var(--bevel-in-bg, #fff);
     border: 2px solid;
     border-color: var(--chrome-dark) var(--chrome-light) var(--chrome-light)
       var(--chrome-dark);
@@ -466,9 +466,9 @@
 /* ── Film poster grid ─────────────────────────────────────── */
 .film-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 8px;
-  max-height: 440px;
+  max-height: 560px;
   overflow-y: auto;
   padding-right: 2px;
 }
@@ -525,4 +525,227 @@
 @keyframes modal-pop {
   0%   { transform: scale(0.92) translateY(12px); opacity: 0 }
   100% { transform: scale(1) translateY(0);       opacity: 1 }
+}
+
+/* ── Colour themes ────────────────────────────────────────────
+   Applied by setting data-theme on <html> via hooks/use-theme.ts
+   Each theme overrides CSS variables + component-specific styles.
+   ─────────────────────────────────────────────────────────── */
+
+/* ── Midnight ── */
+html[data-theme="midnight"] {
+  --background: #0d0d1a;
+  --cl-ink: #e0d8f4;
+  --cl-yellow: #a78bfa;
+  --cl-pink: #a78bfa;
+  --cl-blue: #7c3aed;
+  --cl-blue-deep: #2e1065;
+  --chrome: #2a2040;
+  --chrome-light: #40306a;
+  --chrome-dark: #9d88d4;
+  --chrome-darker: #6b55a8;
+  --bevel-in-bg: #110d24;
+}
+html[data-theme="midnight"] .crt-bezel {
+  background: linear-gradient(155deg, #2a2a4a, #1a1a35, #0d0d20);
+}
+html[data-theme="midnight"] .leopard {
+  background-color: #14112b;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(130,80,255,.22) 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 50%, transparent 7px, rgba(100,50,200,.14) 8px 12px, transparent 13px),
+    radial-gradient(circle at 50% 50%, rgba(130,80,255,.16) 0 4px, transparent 5px),
+    radial-gradient(circle at 50% 50%, transparent 6px, rgba(100,50,200,.08) 7px 10px, transparent 11px);
+  background-size: 58px 58px, 58px 58px, 58px 58px, 58px 58px;
+  background-position: 0 0, 0 0, 29px 29px, 29px 29px;
+}
+html[data-theme="midnight"] .title-bar {
+  background: linear-gradient(180deg, #6d28d9, #4c1d95);
+  border-color: #a78bfa #2e1065 #2e1065 #a78bfa;
+}
+html[data-theme="midnight"] .tab-btn-active {
+  background: linear-gradient(180deg, #6d28d9, #4c1d95);
+  border-color: #a78bfa #2e1065 #2e1065 #a78bfa;
+}
+html[data-theme="midnight"] .plaid {
+  background-color: #4c1d95;
+}
+html[data-theme="midnight"] .match-banner {
+  -webkit-text-stroke-color: #2e1065;
+  text-shadow: 0 4px 0 #7c3aed, 0 6px 8px rgba(0,0,0,.5);
+}
+
+/* ── Rosé ── */
+html[data-theme="rose"] {
+  --background: #fdf2f8;
+  --cl-ink: #4a0e2a;
+  --cl-yellow: #f9a8d4;
+  --cl-pink: #db2777;
+  --cl-blue: #db2777;
+  --cl-blue-deep: #831540;
+  --chrome: #f0c8da;
+  --chrome-light: #ffe0ee;
+  --chrome-dark: #b85a7a;
+  --chrome-darker: #d4839e;
+  --bevel-in-bg: #fff0f5;
+}
+html[data-theme="rose"] .crt-bezel {
+  background: linear-gradient(155deg, #f9a8d4, #e879a8, #be185d);
+}
+html[data-theme="rose"] .leopard {
+  background-color: #fce7f3;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(190,24,93,.18) 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 50%, transparent 7px, rgba(190,24,93,.1) 8px 12px, transparent 13px),
+    radial-gradient(circle at 50% 50%, rgba(190,24,93,.12) 0 4px, transparent 5px),
+    radial-gradient(circle at 50% 50%, transparent 6px, rgba(190,24,93,.07) 7px 10px, transparent 11px);
+  background-size: 58px 58px, 58px 58px, 58px 58px, 58px 58px;
+  background-position: 0 0, 0 0, 29px 29px, 29px 29px;
+}
+html[data-theme="rose"] .title-bar {
+  background: linear-gradient(180deg, #db2777, #9d174d);
+  border-color: #fba6d0 #831540 #831540 #fba6d0;
+}
+html[data-theme="rose"] .tab-btn-active {
+  background: linear-gradient(180deg, #db2777, #9d174d);
+  border-color: #fba6d0 #831540 #831540 #fba6d0;
+}
+html[data-theme="rose"] .plaid {
+  background-color: #f472b6;
+}
+html[data-theme="rose"] .match-banner {
+  -webkit-text-stroke-color: #9d174d;
+  text-shadow: 0 4px 0 #db2777, 0 6px 8px rgba(0,0,0,.4);
+}
+
+/* ── Noir ── */
+html[data-theme="noir"] {
+  --background: #0a0a0a;
+  --cl-ink: #e8e8e8;
+  --cl-yellow: #888;
+  --cl-pink: #aaa;
+  --cl-blue: #aaa;
+  --cl-blue-deep: #111;
+  --chrome: #2e2e2e;
+  --chrome-light: #484848;
+  --chrome-dark: #aaa;
+  --chrome-darker: #888;
+  --bevel-in-bg: #111;
+}
+html[data-theme="noir"] .crt-bezel {
+  background: linear-gradient(155deg, #3a3a3a, #222, #0f0f0f);
+}
+html[data-theme="noir"] .leopard {
+  background-color: #161616;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.07) 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 50%, transparent 7px, rgba(255,255,255,.04) 8px 12px, transparent 13px),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.05) 0 4px, transparent 5px),
+    radial-gradient(circle at 50% 50%, transparent 6px, rgba(255,255,255,.03) 7px 10px, transparent 11px);
+  background-size: 58px 58px, 58px 58px, 58px 58px, 58px 58px;
+  background-position: 0 0, 0 0, 29px 29px, 29px 29px;
+}
+html[data-theme="noir"] .title-bar {
+  background: linear-gradient(180deg, #3e3e3e, #1c1c1c);
+  border-color: #666 #111 #111 #666;
+}
+html[data-theme="noir"] .tab-btn-active {
+  background: linear-gradient(180deg, #3e3e3e, #1c1c1c);
+  border-color: #666 #111 #111 #666;
+}
+html[data-theme="noir"] .plaid {
+  background-color: #2a2a2a;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 16px, rgba(255,255,255,.08) 16px 19px, transparent 19px 30px),
+    repeating-linear-gradient(90deg, transparent 0 16px, rgba(255,255,255,.08) 16px 19px, transparent 19px 30px);
+}
+html[data-theme="noir"] .match-banner {
+  -webkit-text-stroke-color: #000;
+  text-shadow: 0 4px 0 #666, 0 6px 8px rgba(0,0,0,.7);
+}
+
+/* ── Ocean ── */
+html[data-theme="ocean"] {
+  --background: #e0f7fa;
+  --cl-ink: #0a3040;
+  --cl-yellow: #4dd0e1;
+  --cl-pink: #00bcd4;
+  --cl-blue: #0097a7;
+  --cl-blue-deep: #004d40;
+  --chrome: #b2dfdb;
+  --chrome-light: #e0f2f1;
+  --chrome-dark: #00838f;
+  --chrome-darker: #4db6ac;
+  --bevel-in-bg: #f0fdfe;
+}
+html[data-theme="ocean"] .crt-bezel {
+  background: linear-gradient(155deg, #80cbc4, #4db6ac, #00897b);
+}
+html[data-theme="ocean"] .leopard {
+  background-color: #b2ebf2;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(0,120,140,.18) 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 50%, transparent 7px, rgba(0,120,140,.1) 8px 12px, transparent 13px),
+    radial-gradient(circle at 50% 50%, rgba(0,120,140,.13) 0 4px, transparent 5px),
+    radial-gradient(circle at 50% 50%, transparent 6px, rgba(0,120,140,.07) 7px 10px, transparent 11px);
+  background-size: 58px 58px, 58px 58px, 58px 58px, 58px 58px;
+  background-position: 0 0, 0 0, 29px 29px, 29px 29px;
+}
+html[data-theme="ocean"] .title-bar {
+  background: linear-gradient(180deg, #0097a7, #006064);
+  border-color: #4dd0e1 #003d33 #003d33 #4dd0e1;
+}
+html[data-theme="ocean"] .tab-btn-active {
+  background: linear-gradient(180deg, #0097a7, #006064);
+  border-color: #4dd0e1 #003d33 #003d33 #4dd0e1;
+}
+html[data-theme="ocean"] .plaid {
+  background-color: #00acc1;
+}
+html[data-theme="ocean"] .match-banner {
+  -webkit-text-stroke-color: #006064;
+  text-shadow: 0 4px 0 #0097a7, 0 6px 8px rgba(0,0,0,.4);
+}
+
+/* ── Sunset ── */
+html[data-theme="sunset"] {
+  --background: #fff8f0;
+  --cl-ink: #3a1500;
+  --cl-yellow: #fbbf24;
+  --cl-pink: #f97316;
+  --cl-blue: #d97706;
+  --cl-blue-deep: #78350f;
+  --chrome: #fed7aa;
+  --chrome-light: #fff1e6;
+  --chrome-dark: #c2620a;
+  --chrome-darker: #e8943a;
+  --bevel-in-bg: #fffaf5;
+}
+html[data-theme="sunset"] .crt-bezel {
+  background: linear-gradient(155deg, #fbbf24, #f97316, #dc2626);
+}
+html[data-theme="sunset"] .leopard {
+  background-color: #fef3c7;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(180,70,0,.18) 0 5px, transparent 6px),
+    radial-gradient(circle at 50% 50%, transparent 7px, rgba(180,70,0,.1) 8px 12px, transparent 13px),
+    radial-gradient(circle at 50% 50%, rgba(180,70,0,.13) 0 4px, transparent 5px),
+    radial-gradient(circle at 50% 50%, transparent 6px, rgba(180,70,0,.07) 7px 10px, transparent 11px);
+  background-size: 58px 58px, 58px 58px, 58px 58px, 58px 58px;
+  background-position: 0 0, 0 0, 29px 29px, 29px 29px;
+}
+html[data-theme="sunset"] .title-bar {
+  background: linear-gradient(180deg, #d97706, #92400e);
+  border-color: #fcd34d #78350f #78350f #fcd34d;
+}
+html[data-theme="sunset"] .tab-btn-active {
+  background: linear-gradient(180deg, #d97706, #92400e);
+  border-color: #fcd34d #78350f #78350f #fcd34d;
+}
+html[data-theme="sunset"] .plaid {
+  background-color: #f59e0b;
+}
+html[data-theme="sunset"] .match-banner {
+  -webkit-text-stroke-color: #78350f;
+  text-shadow: 0 4px 0 #f97316, 0 6px 8px rgba(0,0,0,.4);
 }

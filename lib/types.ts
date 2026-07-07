@@ -17,3 +17,9 @@ export type Recommendation = {
   /** Poster URL, enriched client-side from the vault. */
   poster?: string;
 };
+
+export type VaultFilter =
+  | { type: "all" }
+  | { type: "faves" }
+  | { type: "genre"; tag: string }
+  | { type: "genres" };
