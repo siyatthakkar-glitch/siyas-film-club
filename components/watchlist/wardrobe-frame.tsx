@@ -70,7 +70,7 @@ export function WardrobeFrame({
 
           {/* ── Title bar ── */}
           <header className="title-bar flex items-center justify-between gap-2 px-3 py-2 text-sm">
-            <span className="shrink-0 tracking-widest">As if!</span>
+            <span className="shrink-0 tracking-widest">Film Club</span>
 
             <div className="flex min-w-0 items-center gap-1.5">
               {/* Sync / auth button */}

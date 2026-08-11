@@ -20,7 +20,7 @@ const pixelify = Pixelify_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "As If! – your personal film club",
+  title: "Film Club – your personal movie vault",
   description:
     "Tell it your mood and let the film computer pick tonight's screening from your vault.",
 };
